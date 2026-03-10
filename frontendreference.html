@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frontend Reference — Daily Dev Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f6f2;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --border: #e2e0d8;
+    --text: #1a1916;
+    --text-muted: #7a7870;
+    --accent-html: #c45c2e;
+    --accent-css: #2e6ec4;
+    --accent-js: #b8962e;
+    --accent-combo: #2e9e6e;
+    --code-bg: #1c1b18;
+    --code-text: #e8e6df;
+    --sidebar-w: 240px;
+    --radius: 8px;
+    --transition: 0.18s ease;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* SIDEBAR */
+  #sidebar {
+    width: var(--sidebar-w);
+    min-height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    position: fixed;
+    top: 0; left: 0;
+    overflow-y: auto;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sidebar-header {
+    padding: 28px 20px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-header h1 {
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    line-height: 1.2;
+  }
+
+  .sidebar-header p {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .search-wrap {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  #search {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface2);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text);
+    outline: none;
+    transition: border-color var(--transition);
+  }
+
+  #search:focus { border-color: var(--text-muted); }
+  #search::placeholder { color: var(--text-muted); }
+
+  nav { padding: 10px 0 20px; flex: 1; }
+
+  .nav-section { margin-bottom: 4px; }
+
+  .nav-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 20px 4px;
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .nav-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .dot-html { background: var(--accent-html); }
+  .dot-css  { background: var(--accent-css); }
+  .dot-js   { background: var(--accent-js); }
+  .dot-combo{ background: var(--accent-combo); }
+
+  .nav-items { display: flex; flex-direction: column; }
+
+  .nav-items a {
+    padding: 5px 20px 5px 35px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color var(--transition), background var(--transition);
+    border-left: 2px solid transparent;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .nav-items a:hover { color: var(--text); background: var(--surface2); }
+  .nav-items a.active { color: var(--text); font-weight: 500; border-left-color: var(--text); }
+
+  /* MAIN */
+  #main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    padding: 0 0 80px;
+    max-width: calc(100vw - var(--sidebar-w));
+  }
+
+  .top-bar {
+    position: sticky;
+    top: 0;
+    background: rgba(247,246,242,0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 40px;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .tab-btn {
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all var(--transition);
+    letter-spacing: 0.03em;
+  }
+
+  .tab-btn:hover { border-color: var(--text-muted); color: var(--text); }
+  .tab-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+  .section-block {
+    padding: 48px 40px 0;
+    animation: fadeUp 0.3s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  .tag-html { background: #fdf0eb; color: var(--accent-html); }
+  .tag-css  { background: #ebf1fd; color: var(--accent-css); }
+  .tag-js   { background: #fdf7eb; color: var(--accent-js); }
+  .tag-combo{ background: #ebfdf4; color: var(--accent-combo); }
+
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+  }
+
+  .subsection { margin-bottom: 36px; }
+
+  .subsection h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 17px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+    padding-left: 2px;
+  }
+
+  /* CARDS GRID */
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: box-shadow var(--transition), transform var(--transition);
+  }
+
+  .card:hover {
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+    transform: translateY(-1px);
+  }
+
+  .card-head {
+    padding: 12px 16px 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .card-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .card-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+
+  .card-body { padding: 12px 16px; }
+
+  .card-desc-text {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+
+  /* CODE BLOCKS */
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11.5px;
+    line-height: 1.65;
+    overflow-x: auto;
+    position: relative;
+  }
+
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+
+  .copy-btn {
+    position: absolute;
+    top: 8px; right: 8px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.5);
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: all 0.15s;
+  }
+
+  .copy-btn:hover { background: rgba(255,255,255,0.14); color: rgba(255,255,255,0.9); }
+
+  code {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    background: var(--surface2);
+    padding: 1px 5px;
+    border-radius: 3px;
+    color: var(--accent-html);
+  }
+
+  /* SYNTAX HIGHLIGHT COLORS */
+  .kw  { color: #e06c75; }
+  .fn  { color: #61afef; }
+  .str { color: #98c379; }
+  .cm  { color: #6a7690; font-style: italic; }
+  .num { color: #d19a66; }
+  .tag-c { color: #e06c75; }
+  .attr { color: #d19a66; }
+  .val { color: #98c379; }
+  .prop-c { color: #61afef; }
+  .sel  { color: #c678dd; }
+
+  /* WIDE CARD */
+  .card-wide { grid-column: 1 / -1; }
+
+  /* TABLE */
+  .ref-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .ref-table th {
+    text-align: left;
+    padding: 8px 12px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-family: 'DM Mono', monospace;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .ref-table td {
+    padding: 8px 12px;
+    font-size: 12.5px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .ref-table tr:last-child td { border-bottom: none; }
+  .ref-table tr:hover td { background: var(--surface2); }
+  .ref-table td:first-child { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--accent-css); }
+
+  /* HIDDEN */
+  .hidden { display: none !important; }
+
+  /* PROGRESS BAR */
+  #progress {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    background: var(--text);
+    z-index: 999;
+    transition: width 0.1s;
+  }
+
+  /* BACK TO TOP */
+  #backtop {
+    position: fixed;
+    bottom: 28px; right: 28px;
+    width: 36px; height: 36px;
+    background: var(--text);
+    color: var(--bg);
+    border: none;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    transition: opacity var(--transition);
+    z-index: 200;
+  }
+  #backtop.show { display: flex; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    #sidebar { transform: translateX(-100%); transition: transform 0.25s; }
+    #sidebar.open { transform: translateX(0); }
+    #main { margin-left: 0; max-width: 100vw; }
+    .section-block { padding: 32px 20px 0; }
+    .top-bar { padding: 10px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sidebar-header">
+    <h1>Frontend<br>Reference</h1>
+    <p>// daily dev guide</p>
+  </div>
+  <div class="search-wrap">
+    <input type="text" id="search" placeholder="Search concepts..." autocomplete="off">
+  </div>
+  <nav>
+    <div class="nav-section">
+      <div class="nav-label"><span class="nav-dot dot-html"></span>HTML</div>
+      <div class="nav-items">
+        <a href="#html-structure">Document Structure</a>
+        <a href="#html-text">Text & Headings</a>
+        <a href="#html-links">Links & Media</a>
+        <a href="#html-lists">Lists & Tables</a>
+        <a href="#html-forms">Forms & Inputs</a>
+        <a href="#html-semantic">Semantic Layout</a>
+        <a href="#html-meta">Meta & Head</a>
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label"><span class="nav-dot dot-css"></span>CSS</div>
+      <div class="nav-items">
+        <a href="#css-box">Box Model</a>
+        <a href="#css-layout">Flexbox & Grid</a>
+        <a href="#css-typography">Typography</a>
+        <a href="#css-visual">Visual & Effects</a>
+        <a href="#css-animation">Animation</a>
+        <a href="#css-responsive">Responsive</a>
+        <a href="#css-variables">Variables & Selectors</a>
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label"><span class="nav-dot dot-js"></span>JavaScript</div>
+      <div class="nav-items">
+        <a href="#js-syntax">Syntax & Types</a>
+        <a href="#js-dom">DOM Manipulation</a>
+        <a href="#js-events">Event Handling</a>
+        <a href="#js-async">Async & Fetch</a>
+        <a href="#js-arrays">Arrays & Objects</a>
+        <a href="#js-es6">ES6+ Features</a>
+        <a href="#js-apis">Browser APIs</a>
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label"><span class="nav-dot dot-combo"></span>Practical</div>
+      <div class="nav-items">
+        <a href="#combo-modal">Modal Component</a>
+        <a href="#combo-fetch">Fetch + Render</a>
+        <a href="#combo-form">Form Validation</a>
+        <a href="#combo-theme">Dark Mode Toggle</a>
+      </div>
+    </div>
+  </nav>
+</aside>
+
+<!-- MAIN -->
+<main id="main">
+  <div class="top-bar">
+    <button class="tab-btn active" data-filter="all">All</button>
+    <button class="tab-btn" data-filter="html">HTML</button>
+    <button class="tab-btn" data-filter="css">CSS</button>
+    <button class="tab-btn" data-filter="js">JS</button>
+    <button class="tab-btn" data-filter="combo">Practical</button>
+  </div>
+
+  <!-- ═══════════════════════════════ HTML ═══════════════════════════════ -->
+  <div data-category="html">
+
+    <div class="section-block" id="html-structure">
+      <div class="section-header">
+        <span class="section-tag tag-html">HTML</span>
+        <h2 class="section-title">Document Structure</h2>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="card-head"><span class="card-name">&lt;!DOCTYPE html&gt;</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Declares the document type. Always the first line — tells browsers to use modern HTML5 parsing.</p>
+            <pre><button class="copy-btn">copy</button><span class="tag-c">&lt;!DOCTYPE html&gt;</span>
+<span class="tag-c">&lt;html</span> <span class="attr">lang</span>=<span class="val">"en"</span><span class="tag-c">&gt;</span>
+  <span class="tag-c">&lt;head&gt;</span>...<span class="tag-c">&lt;/head&gt;</span>
+  <span class="tag-c">&lt;body&gt;</span>...<span class="tag-c">&lt;/body&gt;</span>
+<span class="tag-c">&lt;/html&gt;</span></pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">&lt;head&gt;</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Container for metadata — not rendered on page. Holds title, styles, scripts, charset, and meta tags.</p>
+            <pre><button class="copy-btn">copy</button><span class="tag-c">&lt;head&gt;</span>
+  <span class="tag-c">&lt;meta</span> <span class="attr">charset</span>=<span class="val">"UTF-8"</span><span class="tag-c">&gt;</span>
+  <span class="tag-c">&lt;title&gt;</span>Page Title<span class="tag-c">&lt;/title&gt;</span>
+  <span class="tag-c">&lt;link</span> <span class="attr">rel</span>=<span class="val">"stylesheet"</span> <span class="attr">href</span>=<span class="val">"style.css"</span><span class="tag-c">&gt;</span>
+<span class="tag-c">&lt;/head&gt;</span></pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">&lt;div&gt; &amp; &lt;span&gt;</span></div>
+          <div class="card-body">
+            <p class="card-desc-text"><code>&lt;div&gt;</code> is a block container; <code>&lt;span&gt;</code> is inline. Use for grouping & styling without semantic meaning.</p>
+            <pre><button class="copy-btn">copy</button><span class="tag-c">&lt;div</span> <span class="attr">class</span>=<span class="val">"card"</span><span class="tag-c">&gt;</span>
+  <span class="tag-c">&lt;p&gt;</span>Hello <span class="tag-c">&lt;span</span> <span class="attr">class</span>=<span class="val">"highlight"</span><span class="tag-c">&gt;</span>world<span class="tag-c">&lt;/span&gt;&lt;/p&gt;</span>
+<span class="tag-c">&lt;/div&gt;</span></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block" id="html-text">
+      <div class="section-header">
+        <span class="section-tag tag-html">HTML</span>
+        <h2 class="section-title">Text & Headings</h2>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="card-head"><span class="card-name">&lt;h1&gt;–&lt;h6&gt;</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Heading hierarchy. Use <code>&lt;h1&gt;</code> once per page for the main title; <code>&lt;h2&gt;</code>–<code>&lt;h6&gt;</code> for subsections. Critical for SEO & accessibility.</p>
+            <pre><button class="copy-btn">copy</button><span class="tag-c">&lt;h1&gt;</span>Main Title<span class="tag-c">&lt;/h1&gt;</span>
+<span class="tag-c">&lt;h2&gt;</span>Section<span class="tag-c">&lt;/h2&gt;</span>
+<span class="tag-c">&lt;h3&gt;</span>Subsection<span class="tag-c">&lt;/h3&gt;</span></pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">&lt;p&gt; &lt;strong&gt; &lt;em&gt;</span></div>
+          <div class="card-body">
+            <p class="card-desc-text"><code>&lt;p&gt;</code> paragraph, <code>&lt;strong&gt;</code> bold (important), <code>&lt;em&gt;</code> italic (emphasis). Use semantically, not just for styling.</p>
+            <pre><button class="copy-btn">copy</button><span class="tag-c">&lt;p&gt;</span>This is <span class="tag-c">&lt;strong&gt;</span>important<span class="tag-c">&lt;/strong&gt;</span>
+and <span class="tag-c">&lt;em&gt;</span>emphasized<span class="tag-c">&lt;/em&gt;</span> text.<span class="tag-c">&lt;/p&gt;</span></pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">&lt;br&gt; &lt;hr&gt; &lt;pre&gt;</span></div>
+          <div class="card-body">
+            <p class="card-desc-text"><code>&lt;br&gt;</code> line break, <code>&lt;hr&gt;</code> thematic divider, <code>&lt;pre&gt;</code> preserves whitespace/formatting (great for code).</p>
+            <pre><button class="copy-btn">copy</button><span class="tag-c">&lt;p&gt;</span>Line one<span class="tag-c">&lt;br&gt;</span>Line two<span class="tag-c">&lt;/p&gt;</span>
+<span class="tag-c">&lt;hr&gt;</span>
+<span class="tag-c">&lt;pre&gt;</span>  indented
+  code block<span class="tag-c">&lt;/pre&gt;</span></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block" id="html-links">
+      <div class="section-header">
+        <span class="section-tag tag-html">HTML</span>
+        <h2 class="section-title">Links & Media</h2>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="card-head"><span class="card-name">&lt;a&gt;</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Anchor tag for links. Use <code>href</code> for URL, <code>target="_blank"</code> to open in new tab, <code>rel="noopener"</code> for security.</p>
+            <pre><button class="copy-btn">copy</button><span class="tag-c">&lt;a</span> <span class="attr">href</span>=<span class="val">"https://example.com"</span>
+   <span class="attr">target</span>=<span class="val">"_blank"</span>
+   <span class="attr">rel</span>=<span class="val">"noopener noreferrer"</span><span class="tag-c">&gt;</span>
+  Visit Site
+<span class="tag-c">&lt;/a&gt;</span></pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">&lt;img&gt;</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Embeds images. <code>alt</code> is required for accessibility. Use <code>loading="lazy"</code> for performance. Always set width/height to prevent layout shift.</p>
+            <pre><button class="copy-btn">copy</button><span class="tag-c">&lt;img</span>
+  <span class="attr">src</span>=<span class="val">"photo.jpg"</span>
+  <span class="attr">alt</span>=<span class="val">"Description"</span>
+  <span class="attr">width</span>=<span class="val">"400"</span> <span class="attr">height</span>=<span class="val">"300"</span>
+  <span class="attr">loading</span>=<span class="val">"lazy"</span>
+<span class="tag-c">&gt;</span></pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">&lt;video&gt; &lt;audio&gt;</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Native media embeds. Use <code>controls</code> to show UI, <code>muted</code> for autoplay, multiple <code>&lt;source&gt;</code> for format fallbacks.</p>
+            <pre><button class="copy-btn">copy</button><span class="tag-c">&lt;video</span> <span class="attr">controls</span> <span class="attr">muted</span> <span class="attr">width</span>=<span class="val">"640"</span><span class="tag-c">&gt;</span>
+  <span class="tag-c">&lt;source</span> <span class="attr">src</span>=<span class="val">"video.mp4"</span> <span class="attr">type</span>=<span class="val">"video/mp4"</span><span class="tag-c">&gt;</span>
+  Your browser doesn't support video.
+<span class="tag-c">&lt;/video&gt;</span></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block" id="html-lists">
+      <div class="section-header">
+        <span class="section-tag tag-html">HTML</span>
+        <h2 class="section-title">Lists & Tables</h2>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="card-head"><span class="card-name">&lt;ul&gt; &lt;ol&gt; &lt;li&gt;</span></div>
+          <div class="card-body">
+            <p class="card-desc-text"><code>&lt;ul&gt;</code> unordered (bullets), <code>&lt;ol&gt;</code> ordered (numbers). Both use <code>&lt;li&gt;</code> items. Nest freely.</p>
+            <pre><button class="copy-btn">copy</button><span class="tag-c">&lt;ul&gt;</span>
+  <span class="tag-c">&lt;li&gt;</span>Apples<span class="tag-c">&lt;/li&gt;</span>
+  <span class="tag-c">&lt;li&gt;</span>Bananas<span class="tag-c">&lt;/li&gt;</span>
+<span class="tag-c">&lt;/ul&gt;</span>
+<span class="tag-c">&lt;ol&gt;</span>
+  <span class="tag-c">&lt;li&gt;</span>Step One<span class="tag-c">&lt;/li&gt;</span>
+  <span class="tag-c">&lt;li&gt;</span>Step Two<span class="tag-c">&lt;/li&gt;</span>
+<span class="tag-c">&lt;/ol&gt;</span></pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">&lt;table&gt;</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Tabular data. Use <code>&lt;thead&gt;</code>, <code>&lt;tbody&gt;</code>, <code>&lt;tr&gt;</code> (row), <code>&lt;th&gt;</code> (header), <code>&lt;td&gt;</code> (cell). Add <code>scope</code> for accessibility.</p>
+            <pre><button class="copy-btn">copy</button><span class="tag-c">&lt;table&gt;</span>
+  <span class="tag-c">&lt;thead&gt;&lt;tr&gt;</span>
+    <span class="tag-c">&lt;th</span> <span class="attr">scope</span>=<span class="val">"col"</span><span class="tag-c">&gt;</span>Name<span class="tag-c">&lt;/th&gt;</span>
+    <span class="tag-c">&lt;th&gt;</span>Age<span class="tag-c">&lt;/th&gt;</span>
+  <span class="tag-c">&lt;/tr&gt;&lt;/thead&gt;</span>
+  <span class="tag-c">&lt;tbody&gt;&lt;tr&gt;</span>
+    <span class="tag-c">&lt;td&gt;</span>Alice<span class="tag-c">&lt;/td&gt;&lt;td&gt;</span>30<span class="tag-c">&lt;/td&gt;</span>
+  <span class="tag-c">&lt;/tr&gt;&lt;/tbody&gt;</span>
+<span class="tag-c">&lt;/table&gt;</span></pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">&lt;dl&gt; &lt;dt&gt; &lt;dd&gt;</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Description list — term/definition pairs. Great for glossaries, metadata, or key-value displays.</p>
+            <pre><button class="copy-btn">copy</button><span class="tag-c">&lt;dl&gt;</span>
+  <span class="tag-c">&lt;dt&gt;</span>HTML<span class="tag-c">&lt;/dt&gt;</span>
+  <span class="tag-c">&lt;dd&gt;</span>HyperText Markup Language<span class="tag-c">&lt;/dd&gt;</span>
+  <span class="tag-c">&lt;dt&gt;</span>CSS<span class="tag-c">&lt;/dt&gt;</span>
+  <span class="tag-c">&lt;dd&gt;</span>Cascading Style Sheets<span class="tag-c">&lt;/dd&gt;</span>
+<span class="tag-c">&lt;/dl&gt;</span></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block" id="html-forms">
+      <div class="section-header">
+        <span class="section-tag tag-html">HTML</span>
+        <h2 class="section-title">Forms & Inputs</h2>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="card-head"><span class="card-name">&lt;form&gt;</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Groups interactive controls. <code>action</code> = where to send data, <code>method</code> = GET or POST. Always handle submission via JS for SPAs.</p>
+            <pre><button class="copy-btn">copy</button><span class="tag-c">&lt;form</span> <span class="attr">action</span>=<span class="val">"/submit"</span> <span class="attr">method</span>=<span class="val">"POST"</span><span class="tag-c">&gt;</span>
+  <span class="tag-c">&lt;label</span> <span class="attr">for</span>=<span class="val">"email"</span><span class="tag-c">&gt;</span>Email<span class="tag-c">&lt;/label&gt;</span>
+  <span class="tag-c">&lt;input</span> <span class="attr">type</span>=<span class="val">"email"</span> <span class="attr">id</span>=<span class="val">"email"</span>
+         <span class="attr">name</span>=<span class="val">"email"</span> <span class="attr">required</span><span class="tag-c">&gt;</span>
+  <span class="tag-c">&lt;button</span> <span class="attr">type</span>=<span class="val">"submit"</span><span class="tag-c">&gt;</span>Send<span class="tag-c">&lt;/button&gt;</span>
+<span class="tag-c">&lt;/form&gt;</span></pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">&lt;input&gt; types</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Use the right <code>type</code> for built-in validation and mobile keyboards: text, email, password, number, date, checkbox, radio, file, range.</p>
+            <pre><button class="copy-btn">copy</button><span class="tag-c">&lt;input</span> <span class="attr">type</span>=<span class="val">"text"</span>     <span class="attr">placeholder</span>=<span class="val">"Name"</span><span class="tag-c">&gt;</span>
+<span class="tag-c">&lt;input</span> <span class="attr">type</span>=<span class="val">"number"</span>   <span class="attr">min</span>=<span class="val">"0"</span> <span class="attr">max</span>=<span class="val">"100"</span><span class="tag-c">&gt;</span>
+<span class="tag-c">&lt;input</span> <span class="attr">type</span>=<span class="val">"checkbox"</span> <span class="attr">id</span>=<span class="val">"agree"</span><span class="tag-c">&gt;</span>
+<span class="tag-c">&lt;input</span> <span class="attr">type</span>=<span class="val">"range"</span>    <span class="attr">min</span>=<span class="val">"0"</span> <span class="attr">max</span>=<span class="val">"10"</span><span class="tag-c">&gt;</span></pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">&lt;select&gt; &lt;textarea&gt;</span></div>
+          <div class="card-body">
+            <p class="card-desc-text"><code>&lt;select&gt;</code> dropdown menu, <code>&lt;textarea&gt;</code> multi-line text input. Always pair with <code>&lt;label&gt;</code> for accessibility.</p>
+            <pre><button class="copy-btn">copy</button><span class="tag-c">&lt;select</span> <span class="attr">name</span>=<span class="val">"color"</span><span class="tag-c">&gt;</span>
+  <span class="tag-c">&lt;option</span> <span class="attr">value</span>=<span class="val">"red"</span><span class="tag-c">&gt;</span>Red<span class="tag-c">&lt;/option&gt;</span>
+  <span class="tag-c">&lt;option</span> <span class="attr">value</span>=<span class="val">"blue"</span><span class="tag-c">&gt;</span>Blue<span class="tag-c">&lt;/option&gt;</span>
+<span class="tag-c">&lt;/select&gt;</span>
+<span class="tag-c">&lt;textarea</span> <span class="attr">rows</span>=<span class="val">"4"</span> <span class="attr">cols</span>=<span class="val">"40"</span><span class="tag-c">&gt;&lt;/textarea&gt;</span></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block" id="html-semantic">
+      <div class="section-header">
+        <span class="section-tag tag-html">HTML</span>
+        <h2 class="section-title">Semantic Layout</h2>
+      </div>
+      <div class="cards">
+        <div class="card card-wide">
+          <div class="card-body" style="padding:16px">
+            <table class="ref-table">
+              <thead><tr><th>Tag</th><th>Purpose</th><th>When to use</th></tr></thead>
+              <tbody>
+                <tr><td>&lt;header&gt;</td><td>Introductory content or navigation</td><td>Top of page or section</td></tr>
+                <tr><td>&lt;nav&gt;</td><td>Navigation links</td><td>Main menus, breadcrumbs, pagination</td></tr>
+                <tr><td>&lt;main&gt;</td><td>Primary content of the page</td><td>Once per page, wraps the core content</td></tr>
+                <tr><td>&lt;article&gt;</td><td>Self-contained content</td><td>Blog posts, news items, forum posts</td></tr>
+                <tr><td>&lt;section&gt;</td><td>Thematic grouping with a heading</td><td>Chapters, tabs, grouped content areas</td></tr>
+                <tr><td>&lt;aside&gt;</td><td>Tangentially related content</td><td>Sidebars, pull quotes, ads</td></tr>
+                <tr><td>&lt;footer&gt;</td><td>Footer for its nearest ancestor</td><td>Copyright info, links, contact</td></tr>
+                <tr><td>&lt;figure&gt; / &lt;figcaption&gt;</td><td>Media + caption pair</td><td>Images, diagrams, code listings with labels</td></tr>
+                <tr><td>&lt;time&gt;</td><td>Machine-readable date/time</td><td>Publish dates, event times</td></tr>
+                <tr><td>&lt;address&gt;</td><td>Contact info for nearest article/body</td><td>Author contact details</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block" id="html-meta">
+      <div class="section-header">
+        <span class="section-tag tag-html">HTML</span>
+        <h2 class="section-title">Meta & Head Tags</h2>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="card-head"><span class="card-name">Essential meta tags</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Every page needs these for charset, viewport scaling, and SEO description.</p>
+            <pre><button class="copy-btn">copy</button><span class="tag-c">&lt;meta</span> <span class="attr">charset</span>=<span class="val">"UTF-8"</span><span class="tag-c">&gt;</span>
+<span class="tag-c">&lt;meta</span> <span class="attr">name</span>=<span class="val">"viewport"</span>
+  <span class="attr">content</span>=<span class="val">"width=device-width, initial-scale=1"</span><span class="tag-c">&gt;</span>
+<span class="tag-c">&lt;meta</span> <span class="attr">name</span>=<span class="val">"description"</span>
+  <span class="attr">content</span>=<span class="val">"Page summary for SEO"</span><span class="tag-c">&gt;</span></pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">Open Graph / Social</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Controls how your page appears when shared on social media platforms.</p>
+            <pre><button class="copy-btn">copy</button><span class="tag-c">&lt;meta</span> <span class="attr">property</span>=<span class="val">"og:title"</span> <span class="attr">content</span>=<span class="val">"Title"</span><span class="tag-c">&gt;</span>
+<span class="tag-c">&lt;meta</span> <span class="attr">property</span>=<span class="val">"og:description"</span> <span class="attr">content</span>=<span class="val">"..."</span><span class="tag-c">&gt;</span>
+<span class="tag-c">&lt;meta</span> <span class="attr">property</span>=<span class="val">"og:image"</span> <span class="attr">content</span>=<span class="val">"img.jpg"</span><span class="tag-c">&gt;</span>
+<span class="tag-c">&lt;meta</span> <span class="attr">property</span>=<span class="val">"og:url"</span> <span class="attr">content</span>=<span class="val">"https://..."</span><span class="tag-c">&gt;</span></pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">&lt;link&gt; &amp; &lt;script&gt;</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Load external resources. Put CSS in <code>&lt;head&gt;</code>. Use <code>defer</code> on scripts for performance — loads after HTML is parsed.</p>
+            <pre><button class="copy-btn">copy</button><span class="tag-c">&lt;link</span> <span class="attr">rel</span>=<span class="val">"stylesheet"</span> <span class="attr">href</span>=<span class="val">"style.css"</span><span class="tag-c">&gt;</span>
+<span class="tag-c">&lt;link</span> <span class="attr">rel</span>=<span class="val">"icon"</span> <span class="attr">href</span>=<span class="val">"favicon.ico"</span><span class="tag-c">&gt;</span>
+
+<span class="tag-c">&lt;script</span> <span class="attr">src</span>=<span class="val">"app.js"</span> <span class="attr">defer</span><span class="tag-c">&gt;&lt;/script&gt;</span></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end html -->
+
+  <!-- ═══════════════════════════════ CSS ═══════════════════════════════ -->
+  <div data-category="css">
+
+    <div class="section-block" id="css-box">
+      <div class="section-header">
+        <span class="section-tag tag-css">CSS</span>
+        <h2 class="section-title">Box Model</h2>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="card-head"><span class="card-name">margin / padding</span></div>
+          <div class="card-body">
+            <p class="card-desc-text"><code>margin</code> = space outside element. <code>padding</code> = space inside. Shorthand: top right bottom left (clockwise). Use <code>*{box-sizing:border-box}</code> always.</p>
+            <pre><button class="copy-btn">copy</button><span class="sel">.box</span> {
+  <span class="prop-c">margin</span>: <span class="num">16px</span>;           <span class="cm">/* all sides */</span>
+  <span class="prop-c">margin</span>: <span class="num">8px 16px</span>;     <span class="cm">/* v h */</span>
+  <span class="prop-c">padding</span>: <span class="num">10px 20px 10px 20px</span>;
+  <span class="prop-c">box-sizing</span>: border-box;
+}</pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">width / height</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Set dimensions. Use <code>min-/max-</code> variants for responsive design. <code>%</code> = relative to parent, <code>vw/vh</code> = viewport.</p>
+            <pre><button class="copy-btn">copy</button><span class="sel">.container</span> {
+  <span class="prop-c">width</span>: <span class="num">100%</span>;
+  <span class="prop-c">max-width</span>: <span class="num">1200px</span>;
+  <span class="prop-c">min-height</span>: <span class="num">100vh</span>;
+  <span class="prop-c">height</span>: auto;
+}</pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">border / outline</span></div>
+          <div class="card-body">
+            <p class="card-desc-text"><code>border</code> takes up space in the layout; <code>outline</code> does not. Use <code>border-radius</code> for rounded corners.</p>
+            <pre><button class="copy-btn">copy</button><span class="sel">.card</span> {
+  <span class="prop-c">border</span>: <span class="num">1px</span> solid <span class="str">#ddd</span>;
+  <span class="prop-c">border-radius</span>: <span class="num">8px</span>;
+  <span class="prop-c">outline</span>: <span class="num">2px</span> solid blue; <span class="cm">/* focus rings */</span>
+}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block" id="css-layout">
+      <div class="section-header">
+        <span class="section-tag tag-css">CSS</span>
+        <h2 class="section-title">Flexbox & Grid</h2>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="card-head"><span class="card-name">Flexbox</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">One-dimensional layout. Use for nav bars, centering, rows/columns of items. Parent controls alignment of all children.</p>
+            <pre><button class="copy-btn">copy</button><span class="sel">.flex-parent</span> {
+  <span class="prop-c">display</span>: flex;
+  <span class="prop-c">justify-content</span>: space-between; <span class="cm">/* main axis */</span>
+  <span class="prop-c">align-items</span>: center;           <span class="cm">/* cross axis */</span>
+  <span class="prop-c">flex-wrap</span>: wrap;
+  <span class="prop-c">gap</span>: <span class="num">16px</span>;
+}
+<span class="sel">.flex-child</span> {
+  <span class="prop-c">flex</span>: <span class="num">1</span>;   <span class="cm">/* grow to fill space */</span>
+}</pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">CSS Grid</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Two-dimensional layout. Perfect for dashboards, page structure, and complex responsive designs. Use <code>fr</code> units for flexible tracks.</p>
+            <pre><button class="copy-btn">copy</button><span class="sel">.grid</span> {
+  <span class="prop-c">display</span>: grid;
+  <span class="prop-c">grid-template-columns</span>: <span class="fn">repeat</span>(<span class="num">3</span>, <span class="num">1fr</span>);
+  <span class="prop-c">grid-template-rows</span>: auto;
+  <span class="prop-c">gap</span>: <span class="num">20px</span>;
+}
+<span class="sel">.span-two</span> {
+  <span class="prop-c">grid-column</span>: span <span class="num">2</span>;
+}</pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">position</span></div>
+          <div class="card-body">
+            <p class="card-desc-text"><code>relative</code>: offset from normal position. <code>absolute</code>: relative to nearest positioned ancestor. <code>fixed</code>: relative to viewport. <code>sticky</code>: relative until scrolled past threshold.</p>
+            <pre><button class="copy-btn">copy</button><span class="sel">.tooltip</span> {
+  <span class="prop-c">position</span>: absolute;
+  <span class="prop-c">top</span>: <span class="num">100%</span>; <span class="prop-c">left</span>: <span class="num">0</span>;
+}
+<span class="sel">.navbar</span> {
+  <span class="prop-c">position</span>: sticky;
+  <span class="prop-c">top</span>: <span class="num">0</span>;
+  <span class="prop-c">z-index</span>: <span class="num">100</span>;
+}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block" id="css-typography">
+      <div class="section-header">
+        <span class="section-tag tag-css">CSS</span>
+        <h2 class="section-title">Typography</h2>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="card-head"><span class="card-name">font properties</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Control font family, size, weight, style, and variant. Use <code>rem</code> for accessible, scalable font sizes.</p>
+            <pre><button class="copy-btn">copy</button><span class="sel">body</span> {
+  <span class="prop-c">font-family</span>: <span class="str">'Helvetica Neue'</span>, sans-serif;
+  <span class="prop-c">font-size</span>: <span class="num">1rem</span>;       <span class="cm">/* = 16px */</span>
+  <span class="prop-c">font-weight</span>: <span class="num">400</span>;
+  <span class="prop-c">line-height</span>: <span class="num">1.6</span>;
+  <span class="prop-c">letter-spacing</span>: <span class="num">0.02em</span>;
+}</pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">text properties</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Style text appearance beyond the font itself — alignment, decoration, overflow handling, and transformation.</p>
+            <pre><button class="copy-btn">copy</button><span class="sel">.title</span> {
+  <span class="prop-c">text-align</span>: center;
+  <span class="prop-c">text-transform</span>: uppercase;
+  <span class="prop-c">text-decoration</span>: none;
+  <span class="prop-c">white-space</span>: nowrap;
+  <span class="prop-c">overflow</span>: hidden;
+  <span class="prop-c">text-overflow</span>: ellipsis;
+}</pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">@font-face / Google Fonts</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Load custom fonts. Google Fonts via <code>&lt;link&gt;</code> is easiest. Self-host with <code>@font-face</code> for performance control.</p>
+            <pre><button class="copy-btn">copy</button"><span class="cm">/* Google Fonts in HTML head */</span>
+<span class="tag-c">&lt;link</span> <span class="attr">href</span>=<span class="val">"https://fonts.googleapis.com/
+css2?family=Inter:wght@400;700"</span><span class="tag-c">&gt;</span>
+
+<span class="cm">/* Self-hosted */</span>
+<span class="kw">@font-face</span> {
+  <span class="prop-c">font-family</span>: <span class="str">'MyFont'</span>;
+  <span class="prop-c">src</span>: <span class="fn">url</span>(<span class="str">'font.woff2'</span>) format(<span class="str">'woff2'</span>);
+}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block" id="css-visual">
+      <div class="section-header">
+        <span class="section-tag tag-css">CSS</span>
+        <h2 class="section-title">Visual & Effects</h2>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="card-head"><span class="card-name">color / background</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Colors support hex, rgb, hsl, and named values. Backgrounds can be colors, images, or gradients. <code>opacity</code> affects the entire element.</p>
+            <pre><button class="copy-btn">copy</button><span class="sel">.hero</span> {
+  <span class="prop-c">color</span>: <span class="str">hsl(220, 90%, 20%)</span>;
+  <span class="prop-c">background</span>: <span class="fn">linear-gradient</span>(
+    <span class="num">135deg</span>, <span class="str">#667eea</span>, <span class="str">#764ba2</span>
+  );
+  <span class="prop-c">background-size</span>: cover;
+  <span class="prop-c">opacity</span>: <span class="num">0.95</span>;
+}</pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">box-shadow / filter</span></div>
+          <div class="card-body">
+            <p class="card-desc-text"><code>box-shadow</code> adds depth. <code>filter</code> applies visual effects like blur, brightness, contrast — powerful for hover states.</p>
+            <pre><button class="copy-btn">copy</button><span class="sel">.card</span> {
+  <span class="prop-c">box-shadow</span>: <span class="num">0 4px 20px</span> <span class="fn">rgba</span>(<span class="num">0,0,0,0.1</span>);
+}
+<span class="sel">.card:hover</span> {
+  <span class="prop-c">filter</span>: brightness(<span class="num">1.05</span>);
+}
+<span class="sel">.blur-bg</span> {
+  <span class="prop-c">backdrop-filter</span>: blur(<span class="num">12px</span>);
+}</pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">transform</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Move, scale, rotate, or skew elements without affecting layout. GPU-accelerated — use for animations. Combine multiple transforms in one declaration.</p>
+            <pre><button class="copy-btn">copy</button><span class="sel">.btn:hover</span> {
+  <span class="prop-c">transform</span>: translateY(<span class="num">-2px</span>) scale(<span class="num">1.02</span>);
+}
+<span class="sel">.icon</span> {
+  <span class="prop-c">transform</span>: rotate(<span class="num">45deg</span>);
+}
+<span class="sel">.skewed</span> {
+  <span class="prop-c">transform</span>: skewX(<span class="num">-10deg</span>);
+}</pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">overflow / clip</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Control what happens when content is too large. <code>overflow:hidden</code> clips content and contains floats. <code>clip-path</code> creates custom shapes.</p>
+            <pre><button class="copy-btn">copy</button><span class="sel">.scroll-container</span> {
+  <span class="prop-c">overflow-y</span>: auto;
+  <span class="prop-c">overflow-x</span>: hidden;
+  <span class="prop-c">max-height</span>: <span class="num">400px</span>;
+}
+<span class="sel">.shape</span> {
+  <span class="prop-c">clip-path</span>: polygon(<span class="num">0 0, 100% 0, 100% 85%, 0 100%</span>);
+}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block" id="css-animation">
+      <div class="section-header">
+        <span class="section-tag tag-css">CSS</span>
+        <h2 class="section-title">Animation</h2>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="card-head"><span class="card-name">transition</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Smoothly animate property changes. Shorthand: property duration timing-function delay. Use <code>all</code> sparingly — be specific for performance.</p>
+            <pre><button class="copy-btn">copy</button><span class="sel">.btn</span> {
+  <span class="prop-c">background</span>: blue;
+  <span class="prop-c">transition</span>: background <span class="num">0.2s</span> ease,
+              transform <span class="num">0.15s</span> ease;
+}
+<span class="sel">.btn:hover</span> {
+  <span class="prop-c">background</span>: darkblue;
+  <span class="prop-c">transform</span>: scale(<span class="num">1.03</span>);
+}</pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">@keyframes</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Define multi-step animations. Apply with <code>animation</code> shorthand. Use <code>fill-mode: both</code> to retain the end state.</p>
+            <pre><button class="copy-btn">copy</button><span class="kw">@keyframes</span> fadeIn {
+  <span class="kw">from</span> { <span class="prop-c">opacity</span>: <span class="num">0</span>; <span class="prop-c">transform</span>: translateY(<span class="num">10px</span>); }
+  <span class="kw">to</span>   { <span class="prop-c">opacity</span>: <span class="num">1</span>; <span class="prop-c">transform</span>: translateY(<span class="num">0</span>); }
+}
+<span class="sel">.appear</span> {
+  <span class="prop-c">animation</span>: fadeIn <span class="num">0.4s</span> ease both;
+}</pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">animation properties</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Fine-tune animations: <code>delay</code> for staggering, <code>iteration-count</code> for looping, <code>direction</code> for reversing.</p>
+            <pre><button class="copy-btn">copy</button><span class="sel">.pulse</span> {
+  <span class="prop-c">animation-name</span>: pulse;
+  <span class="prop-c">animation-duration</span>: <span class="num">1.5s</span>;
+  <span class="prop-c">animation-timing-function</span>: ease-in-out;
+  <span class="prop-c">animation-iteration-count</span>: infinite;
+  <span class="prop-c">animation-direction</span>: alternate;
+}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block" id="css-responsive">
+      <div class="section-header">
+        <span class="section-tag tag-css">CSS</span>
+        <h2 class="section-title">Responsive Design</h2>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="card-head"><span class="card-name">@media queries</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Apply styles conditionally based on viewport size. Mobile-first: start with base styles, add complexity for larger screens with <code>min-width</code>.</p>
+            <pre><button class="copy-btn">copy</button><span class="cm">/* Mobile first */</span>
+<span class="sel">.grid</span> { <span class="prop-c">grid-template-columns</span>: <span class="num">1fr</span>; }
+
+<span class="kw">@media</span> (min-width: <span class="num">768px</span>) {
+  <span class="sel">.grid</span> { <span class="prop-c">grid-template-columns</span>: <span class="fn">repeat</span>(<span class="num">2</span>, <span class="num">1fr</span>); }
+}
+<span class="kw">@media</span> (min-width: <span class="num">1200px</span>) {
+  <span class="sel">.grid</span> { <span class="prop-c">grid-template-columns</span>: <span class="fn">repeat</span>(<span class="num">3</span>, <span class="num">1fr</span>); }
+}</pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">clamp() / fluid units</span></div>
+          <div class="card-body">
+            <p class="card-desc-text"><code>clamp(min, preferred, max)</code> creates fluid sizes without media queries. <code>vw</code>/<code>vh</code> = viewport width/height, <code>rem</code> = root font size.</p>
+            <pre><button class="copy-btn">copy</button><span class="sel">h1</span> {
+  <span class="cm">/* min 1.5rem, fluid, max 3rem */</span>
+  <span class="prop-c">font-size</span>: <span class="fn">clamp</span>(<span class="num">1.5rem, 4vw, 3rem</span>);
+}
+<span class="sel">.section</span> {
+  <span class="prop-c">padding</span>: <span class="fn">clamp</span>(<span class="num">1rem, 5vw, 4rem</span>);
+}</pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">container queries</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Style elements based on their container's size, not the viewport. Modern and powerful for reusable components.</p>
+            <pre><button class="copy-btn">copy</button><span class="sel">.card-wrapper</span> {
+  <span class="prop-c">container-type</span>: inline-size;
+}
+<span class="kw">@container</span> (min-width: <span class="num">400px</span>) {
+  <span class="sel">.card</span> {
+    <span class="prop-c">display</span>: flex;
+    <span class="prop-c">flex-direction</span>: row;
+  }
+}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block" id="css-variables">
+      <div class="section-header">
+        <span class="section-tag tag-css">CSS</span>
+        <h2 class="section-title">Variables & Selectors</h2>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="card-head"><span class="card-name">CSS Custom Properties</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Define reusable values with <code>--variable-name</code> on <code>:root</code>. Access with <code>var()</code>. Can be updated with JS for theming.</p>
+            <pre><button class="copy-btn">copy</button><span class="sel">:root</span> {
+  <span class="prop-c">--color-primary</span>: <span class="str">#2563eb</span>;
+  <span class="prop-c">--spacing-lg</span>: <span class="num">2rem</span>;
+  <span class="prop-c">--radius</span>: <span class="num">8px</span>;
+}
+<span class="sel">.btn</span> {
+  <span class="prop-c">background</span>: <span class="fn">var</span>(--color-primary);
+  <span class="prop-c">border-radius</span>: <span class="fn">var</span>(--radius);
+}</pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">Pseudo-classes</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Select elements based on state or position. Essential for interactivity without JavaScript.</p>
+            <pre><button class="copy-btn">copy</button><span class="sel">a:hover</span>    { <span class="prop-c">color</span>: blue; }
+<span class="sel">a:focus</span>    { <span class="prop-c">outline</span>: <span class="num">2px</span> solid blue; }
+<span class="sel">li:nth-child(odd)</span>  { <span class="prop-c">background</span>: <span class="str">#f5f5f5</span>; }
+<span class="sel">li:first-child</span>     { <span class="prop-c">font-weight</span>: bold; }
+<span class="sel">input:invalid</span>      { <span class="prop-c">border-color</span>: red; }
+<span class="sel">input:placeholder-shown</span> { ... }</pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">Pseudo-elements</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Style specific parts of an element. <code>::before</code>/<code>::after</code> insert decorative content. <code>::placeholder</code>, <code>::selection</code>, <code>::first-line</code>.</p>
+            <pre><button class="copy-btn">copy</button><span class="sel">.quote::before</span> { <span class="prop-c">content</span>: <span class="str">'"'</span>; }
+<span class="sel">.quote::after</span>  { <span class="prop-c">content</span>: <span class="str">'"'</span>; }
+
+<span class="sel">::selection</span> {
+  <span class="prop-c">background</span>: <span class="str">yellow</span>;
+  <span class="prop-c">color</span>: black;
+}
+<span class="sel">input::placeholder</span> { <span class="prop-c">color</span>: <span class="str">#999</span>; }</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end css -->
+
+  <!-- ═══════════════════════════════ JS ═══════════════════════════════ -->
+  <div data-category="js">
+
+    <div class="section-block" id="js-syntax">
+      <div class="section-header">
+        <span class="section-tag tag-js">JS</span>
+        <h2 class="section-title">Syntax & Types</h2>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="card-head"><span class="card-name">Variables</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Use <code>const</code> by default; <code>let</code> when reassignment is needed. Never use <code>var</code> — it has function scope, not block scope.</p>
+            <pre><button class="copy-btn">copy</button><span class="kw">const</span> name = <span class="str">'Alice'</span>;     <span class="cm">// immutable binding</span>
+<span class="kw">let</span> count = <span class="num">0</span>;           <span class="cm">// mutable</span>
+<span class="kw">const</span> items = [];       <span class="cm">// array (still mutable!)</span>
+
+count = <span class="num">1</span>;              <span class="cm">// OK</span>
+<span class="cm">// name = 'Bob'        // Error!</span></pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">Data Types</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">JS has 7 primitives: string, number, boolean, null, undefined, bigint, symbol. Plus objects (including arrays and functions).</p>
+            <pre><button class="copy-btn">copy</button"><span class="kw">typeof</span> <span class="str">"hello"</span>      <span class="cm">// "string"</span>
+<span class="kw">typeof</span> <span class="num">42</span>          <span class="cm">// "number"</span>
+<span class="kw">typeof</span> <span class="kw">true</span>        <span class="cm">// "boolean"</span>
+<span class="kw">typeof</span> <span class="kw">null</span>        <span class="cm">// "object" (historical bug)</span>
+<span class="kw">typeof</span> <span class="kw">undefined</span>   <span class="cm">// "undefined"</span>
+<span class="kw">typeof</span> {}          <span class="cm">// "object"</span>
+<span class="kw">typeof</span> []          <span class="cm">// "object"</span></pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">Functions</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Three common forms: declarations (hoisted), expressions, and arrow functions (no own <code>this</code>). Use arrow functions in callbacks.</p>
+            <pre><button class="copy-btn">copy</button><span class="cm">// Declaration (hoisted)</span>
+<span class="kw">function</span> <span class="fn">greet</span>(name) { <span class="kw">return</span> <span class="str">`Hi ${name}`</span>; }
+
+<span class="cm">// Arrow (concise, no own `this`)</span>
+<span class="kw">const</span> <span class="fn">double</span> = n => n * <span class="num">2</span>;
+<span class="kw">const</span> <span class="fn">add</span> = (a, b) => a + b;
+
+<span class="cm">// Default params</span>
+<span class="kw">const</span> <span class="fn">greet2</span> = (name = <span class="str">'World'</span>) => <span class="str">`Hello ${name}`</span>;</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block" id="js-dom">
+      <div class="section-header">
+        <span class="section-tag tag-js">JS</span>
+        <h2 class="section-title">DOM Manipulation</h2>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="card-head"><span class="card-name">Selecting elements</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Use <code>querySelector</code> and <code>querySelectorAll</code> for CSS selector syntax. They're the modern standard — use over <code>getElementById</code> for consistency.</p>
+            <pre><button class="copy-btn">copy</button><span class="cm">// Single element</span>
+<span class="kw">const</span> btn = document.<span class="fn">querySelector</span>(<span class="str">'.btn'</span>);
+<span class="kw">const</span> heading = document.<span class="fn">querySelector</span>(<span class="str">'h1'</span>);
+
+<span class="cm">// Multiple elements (returns NodeList)</span>
+<span class="kw">const</span> cards = document.<span class="fn">querySelectorAll</span>(<span class="str">'.card'</span>);
+cards.<span class="fn">forEach</span>(card => card.classList.<span class="fn">add</span>(<span class="str">'visible'</span>));</pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">Modifying elements</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Change content, attributes, classes, and inline styles. Use <code>textContent</code> (safe) over <code>innerHTML</code> (XSS risk) when inserting user content.</p>
+            <pre><button class="copy-btn">copy</button><span class="kw">const</span> el = document.<span class="fn">querySelector</span>(<span class="str">'#title'</span>);
+
+el.textContent = <span class="str">'New Title'</span>;        <span class="cm">// safe</span>
+el.innerHTML = <span class="str">'&lt;strong&gt;Bold&lt;/strong&gt;'</span>; <span class="cm">// HTML</span>
+el.setAttribute(<span class="str">'aria-label'</span>, <span class="str">'x'</span>);
+el.style.color = <span class="str">'red'</span>;
+el.classList.<span class="fn">toggle</span>(<span class="str">'active'</span>);</pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">Creating & inserting</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Build elements in JS and insert them into the DOM. Use <code>insertAdjacentHTML</code> for string-based insertion without full re-render.</p>
+            <pre><button class="copy-btn">copy</button"><span class="kw">const</span> li = document.<span class="fn">createElement</span>(<span class="str">'li'</span>);
+li.textContent = <span class="str">'New item'</span>;
+li.classList.<span class="fn">add</span>(<span class="str">'item'</span>);
+
+document.<span class="fn">querySelector</span>(<span class="str">'ul'</span>).<span class="fn">append</span>(li);
+
+<span class="cm">// Shorthand</span>
+document.<span class="fn">querySelector</span>(<span class="str">'#list'</span>).<span class="fn">insertAdjacentHTML</span>(
+  <span class="str">'beforeend'</span>, <span class="str">'&lt;li&gt;Item&lt;/li&gt;'</span>
+);</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block" id="js-events">
+      <div class="section-header">
+        <span class="section-tag tag-js">JS</span>
+        <h2 class="section-title">Event Handling</h2>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="card-head"><span class="card-name">addEventListener</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Attach event listeners to elements. Always use <code>addEventListener</code> over inline <code>onclick</code>. Multiple listeners can be added to one element.</p>
+            <pre><button class="copy-btn">copy</button><span class="kw">const</span> btn = document.<span class="fn">querySelector</span>(<span class="str">'#btn'</span>);
+
+btn.<span class="fn">addEventListener</span>(<span class="str">'click'</span>, (e) => {
+  e.<span class="fn">preventDefault</span>();   <span class="cm">// stop default action</span>
+  e.<span class="fn">stopPropagation</span>(); <span class="cm">// stop bubbling</span>
+  console.<span class="fn">log</span>(<span class="str">'clicked!'</span>, e.target);
+});</pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">Event delegation</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Attach one listener to a parent instead of many children. More performant and handles dynamically added elements automatically.</p>
+            <pre><button class="copy-btn">copy</button">document.<span class="fn">querySelector</span>(<span class="str">'#list'</span>)
+  .<span class="fn">addEventListener</span>(<span class="str">'click'</span>, (e) => {
+    <span class="kw">if</span> (e.target.matches(<span class="str">'.item'</span>)) {
+      console.<span class="fn">log</span>(<span class="str">'Item clicked:'</span>, e.target.textContent);
+    }
+  });</pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">Common events</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Key events for building interactive UIs. Use <code>input</code> for real-time field changes, <code>change</code> for when user commits a value.</p>
+            <pre><button class="copy-btn">copy</button">el.<span class="fn">addEventListener</span>(<span class="str">'click'</span>, fn);
+el.<span class="fn">addEventListener</span>(<span class="str">'dblclick'</span>, fn);
+el.<span class="fn">addEventListener</span>(<span class="str">'keydown'</span>, fn);
+el.<span class="fn">addEventListener</span>(<span class="str">'input'</span>, fn);   <span class="cm">// live</span>
+el.<span class="fn">addEventListener</span>(<span class="str">'change'</span>, fn);
+el.<span class="fn">addEventListener</span>(<span class="str">'submit'</span>, fn);
+el.<span class="fn">addEventListener</span>(<span class="str">'scroll'</span>, fn);
+window.<span class="fn">addEventListener</span>(<span class="str">'resize'</span>, fn);</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block" id="js-async">
+      <div class="section-header">
+        <span class="section-tag tag-js">JS</span>
+        <h2 class="section-title">Async & Fetch</h2>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="card-head"><span class="card-name">async / await</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Modern way to handle asynchronous operations. Always wrap in <code>try/catch</code> for error handling. <code>await</code> pauses execution until the promise resolves.</p>
+            <pre><button class="copy-btn">copy</button><span class="kw">async function</span> <span class="fn">getData</span>() {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'/api/data'</span>);
+    <span class="kw">if</span> (!res.ok) <span class="kw">throw new</span> <span class="fn">Error</span>(<span class="str">'Failed'</span>);
+    <span class="kw">const</span> data = <span class="kw">await</span> res.<span class="fn">json</span>();
+    <span class="kw">return</span> data;
+  } <span class="kw">catch</span> (err) {
+    console.<span class="fn">error</span>(err);
+  }
+}</pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">fetch API</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Native HTTP requests. GET by default. For POST, set method, Content-Type header, and stringify the body. Returns a promise.</p>
+            <pre><button class="copy-btn">copy</button"><span class="cm">// POST request</span>
+<span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'/api/users'</span>, {
+  method: <span class="str">'POST'</span>,
+  headers: { <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span> },
+  body: <span class="fn">JSON.stringify</span>({ name: <span class="str">'Alice'</span> })
+});
+<span class="kw">const</span> user = <span class="kw">await</span> res.<span class="fn">json</span>();</pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">Promise methods</span></div>
+          <div class="card-body">
+            <p class="card-desc-text"><code>Promise.all</code> runs requests in parallel (fails fast), <code>Promise.allSettled</code> waits for all, <code>Promise.race</code> resolves with first settled.</p>
+            <pre><button class="copy-btn">copy</button"><span class="cm">// Run multiple fetches in parallel</span>
+<span class="kw">const</span> [users, posts] = <span class="kw">await</span> Promise.<span class="fn">all</span>([
+  <span class="fn">fetch</span>(<span class="str">'/api/users'</span>).<span class="fn">then</span>(r => r.<span class="fn">json</span>()),
+  <span class="fn">fetch</span>(<span class="str">'/api/posts'</span>).<span class="fn">then</span>(r => r.<span class="fn">json</span>())
+]);</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block" id="js-arrays">
+      <div class="section-header">
+        <span class="section-tag tag-js">JS</span>
+        <h2 class="section-title">Arrays & Objects</h2>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="card-head"><span class="card-name">Array methods</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">The functional trio: <code>map</code> (transform), <code>filter</code> (subset), <code>reduce</code> (accumulate). All return new arrays/values — they don't mutate.</p>
+            <pre><button class="copy-btn">copy</button"><span class="kw">const</span> nums = [<span class="num">1, 2, 3, 4, 5</span>];
+
+nums.<span class="fn">map</span>(n => n * <span class="num">2</span>);        <span class="cm">// [2,4,6,8,10]</span>
+nums.<span class="fn">filter</span>(n => n > <span class="num">2</span>);    <span class="cm">// [3,4,5]</span>
+nums.<span class="fn">reduce</span>((a, b) => a+b, <span class="num">0</span>); <span class="cm">// 15</span>
+nums.<span class="fn">find</span>(n => n > <span class="num">3</span>);      <span class="cm">// 4</span>
+nums.<span class="fn">some</span>(n => n > <span class="num">4</span>);      <span class="cm">// true</span>
+nums.<span class="fn">every</span>(n => n > <span class="num">0</span>);     <span class="cm">// true</span></pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">Destructuring</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Extract values from arrays and objects into variables. Combine with defaults and renaming for cleaner function parameters.</p>
+            <pre><button class="copy-btn">copy</button"><span class="cm">// Array destructuring</span>
+<span class="kw">const</span> [first, second, ...rest] = [<span class="num">1,2,3,4</span>];
+
+<span class="cm">// Object destructuring</span>
+<span class="kw">const</span> { name, age = <span class="num">25</span>, address: addr } = user;
+
+<span class="cm">// In function params</span>
+<span class="kw">function</span> <span class="fn">render</span>({ title, body, onClick }) { ... }</pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">Spread & Object methods</span></div>
+          <div class="card-body">
+            <p class="card-desc-text"><code>...</code> spread to copy/merge without mutation. <code>Object.keys/values/entries</code> to iterate objects.</p>
+            <pre><button class="copy-btn">copy</button"><span class="cm">// Merge objects (later keys win)</span>
+<span class="kw">const</span> merged = { ...defaults, ...overrides };
+
+<span class="cm">// Clone array</span>
+<span class="kw">const</span> copy = [...original, newItem];
+
+<span class="cm">// Iterate object</span>
+Object.<span class="fn">entries</span>(obj).<span class="fn">forEach</span>(([k, v]) => {
+  console.<span class="fn">log</span>(k, v);
+});</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block" id="js-es6">
+      <div class="section-header">
+        <span class="section-tag tag-js">JS</span>
+        <h2 class="section-title">ES6+ Features</h2>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="card-head"><span class="card-name">Template literals</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Backtick strings support multi-line text and embedded expressions with <code>${}</code>. Much cleaner than string concatenation.</p>
+            <pre><button class="copy-btn">copy</button"><span class="kw">const</span> name = <span class="str">'World'</span>;
+<span class="kw">const</span> msg = <span class="str">`Hello, ${name}!`</span>;
+
+<span class="cm">// Multi-line</span>
+<span class="kw">const</span> html = <span class="str">`
+  &lt;div class="card"&gt;
+    &lt;h2&gt;${title}&lt;/h2&gt;
+    &lt;p&gt;${body}&lt;/p&gt;
+  &lt;/div&gt;
+`</span>;</pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">Optional chaining & nullish</span></div>
+          <div class="card-body">
+            <p class="card-desc-text"><code>?.</code> safely accesses nested properties — returns <code>undefined</code> instead of throwing. <code>??</code> provides a fallback for <code>null</code>/<code>undefined</code> only.</p>
+            <pre><button class="copy-btn">copy</button"><span class="cm">// No error if user or address is null</span>
+<span class="kw">const</span> city = user?.address?.city;
+
+<span class="cm">// Call method if exists</span>
+user?.profile?.<span class="fn">getName</span>();
+
+<span class="cm">// Nullish coalescing (only null/undefined)</span>
+<span class="kw">const</span> name = user.name ?? <span class="str">'Anonymous'</span>;</pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">Classes & Modules</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">ES6 classes provide clean OOP syntax. Modules with <code>import</code>/<code>export</code> enable code splitting and reuse across files.</p>
+            <pre><button class="copy-btn">copy</button"><span class="cm">// Class</span>
+<span class="kw">class</span> <span class="fn">Component</span> {
+  <span class="fn">constructor</span>(el) { <span class="kw">this</span>.el = el; }
+  <span class="fn">render</span>() { <span class="kw">this</span>.el.textContent = <span class="str">'done'</span>; }
+}
+
+<span class="cm">// Modules</span>
+<span class="kw">export</span> <span class="kw">const</span> API_URL = <span class="str">'/api'</span>;
+<span class="kw">export default function</span> <span class="fn">fetchData</span>() {}
+<span class="kw">import</span> fetchData, { API_URL } <span class="kw">from</span> <span class="str">'./api.js'</span>;</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block" id="js-apis">
+      <div class="section-header">
+        <span class="section-tag tag-js">JS</span>
+        <h2 class="section-title">Browser APIs</h2>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="card-head"><span class="card-name">localStorage</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Persist data across sessions (survives page refresh). Stores strings only — use <code>JSON.stringify/parse</code> for objects. Limit ~5MB.</p>
+            <pre><button class="copy-btn">copy</button"><span class="cm">// Store</span>
+localStorage.<span class="fn">setItem</span>(<span class="str">'theme'</span>, <span class="str">'dark'</span>);
+localStorage.<span class="fn">setItem</span>(<span class="str">'user'</span>, <span class="fn">JSON.stringify</span>(user));
+
+<span class="cm">// Retrieve</span>
+<span class="kw">const</span> theme = localStorage.<span class="fn">getItem</span>(<span class="str">'theme'</span>);
+<span class="kw">const</span> user = <span class="fn">JSON.parse</span>(localStorage.<span class="fn">getItem</span>(<span class="str">'user'</span>));
+
+localStorage.<span class="fn">removeItem</span>(<span class="str">'theme'</span>);</pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">Intersection Observer</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Detect when elements enter the viewport. Perfect for lazy loading, scroll animations, and infinite scroll — no scroll event listener needed.</p>
+            <pre><button class="copy-btn">copy</button"><span class="kw">const</span> observer = <span class="kw">new</span> <span class="fn">IntersectionObserver</span>(
+  (entries) => {
+    entries.<span class="fn">forEach</span>(entry => {
+      <span class="kw">if</span> (entry.isIntersecting) {
+        entry.target.classList.<span class="fn">add</span>(<span class="str">'visible'</span>);
+      }
+    });
+  }, { threshold: <span class="num">0.1</span> }
+);
+observer.<span class="fn">observe</span>(document.<span class="fn">querySelector</span>(<span class="str">'.card'</span>));</pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-name">History & URL</span></div>
+          <div class="card-body">
+            <p class="card-desc-text">Manipulate browser history for SPAs. <code>pushState</code> changes URL without page reload. <code>URLSearchParams</code> parses query strings cleanly.</p>
+            <pre><button class="copy-btn">copy</button"><span class="cm">// Change URL without reload</span>
+history.<span class="fn">pushState</span>({page: <span class="num">2</span>}, <span class="str">''</span>, <span class="str">'/page/2'</span>);
+
+<span class="cm">// Read URL params</span>
+<span class="kw">const</span> params = <span class="kw">new</span> <span class="fn">URLSearchParams</span>(location.search);
+<span class="kw">const</span> id = params.<span class="fn">get</span>(<span class="str">'id'</span>);  <span class="cm">// ?id=123 → "123"</span></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end js -->
+
+  <!-- ═══════════════════════════════ PRACTICAL ═══════════════════════════════ -->
+  <div data-category="combo">
+
+    <div class="section-block" id="combo-modal">
+      <div class="section-header">
+        <span class="section-tag tag-combo">Practical</span>
+        <h2 class="section-title">Modal Component</h2>
+      </div>
+      <div class="cards">
+        <div class="card card-wide">
+          <div class="card-body">
+            <p class="card-desc-text" style="margin-bottom:14px">Accessible modal: focus trapping, keyboard close (Esc), scroll lock, overlay click to dismiss.</p>
+            <pre><button class="copy-btn">copy</button"><span class="cm">/* CSS */</span>
+<span class="sel">.modal-overlay</span> {
+  <span class="prop-c">position</span>: fixed; <span class="prop-c">inset</span>: <span class="num">0</span>;
+  <span class="prop-c">background</span>: <span class="fn">rgba</span>(<span class="num">0,0,0,0.5</span>);
+  <span class="prop-c">display</span>: grid; <span class="prop-c">place-items</span>: center;
+  <span class="prop-c">opacity</span>: <span class="num">0</span>; <span class="prop-c">pointer-events</span>: none;
+  <span class="prop-c">transition</span>: opacity <span class="num">0.2s</span>;
+}
+<span class="sel">.modal-overlay.open</span> { <span class="prop-c">opacity</span>: <span class="num">1</span>; <span class="prop-c">pointer-events</span>: all; }
+<span class="sel">.modal</span> {
+  <span class="prop-c">background</span>: white; <span class="prop-c">border-radius</span>: <span class="num">12px</span>;
+  <span class="prop-c">padding</span>: <span class="num">2rem</span>; <span class="prop-c">max-width</span>: <span class="num">500px</span>; <span class="prop-c">width</span>: <span class="num">90%</span>;
+  <span class="prop-c">transform</span>: scale(<span class="num">0.95</span>); <span class="prop-c">transition</span>: transform <span class="num">0.2s</span>;
+}
+<span class="sel">.modal-overlay.open .modal</span> { <span class="prop-c">transform</span>: scale(<span class="num">1</span>); }
+
+<span class="cm">/* JS */</span>
+<span class="kw">const</span> overlay = document.<span class="fn">querySelector</span>(<span class="str">'.modal-overlay'</span>);
+<span class="kw">const</span> <span class="fn">openModal</span> = () => {
+  overlay.classList.<span class="fn">add</span>(<span class="str">'open'</span>);
+  document.body.style.overflow = <span class="str">'hidden'</span>;
+};
+<span class="kw">const</span> <span class="fn">closeModal</span> = () => {
+  overlay.classList.<span class="fn">remove</span>(<span class="str">'open'</span>);
+  document.body.style.overflow = <span class="str">''</span>;
+};
+overlay.<span class="fn">addEventListener</span>(<span class="str">'click'</span>, e => {
+  <span class="kw">if</span> (e.target === overlay) <span class="fn">closeModal</span>();
+});
+document.<span class="fn">addEventListener</span>(<span class="str">'keydown'</span>, e => {
+  <span class="kw">if</span> (e.key === <span class="str">'Escape'</span>) <span class="fn">closeModal</span>();
+});</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block" id="combo-fetch">
+      <div class="section-header">
+        <span class="section-tag tag-combo">Practical</span>
+        <h2 class="section-title">Fetch & Render List</h2>
+      </div>
+      <div class="cards">
+        <div class="card card-wide">
+          <div class="card-body">
+            <p class="card-desc-text" style="margin-bottom:14px">Fetch data from an API and render it into the DOM. Includes loading state and error handling.</p>
+            <pre><button class="copy-btn">copy</button"><span class="cm">/* HTML */</span>
+<span class="tag-c">&lt;ul</span> <span class="attr">id</span>=<span class="val">"users-list"</span><span class="tag-c">&gt;&lt;/ul&gt;</span>
+<span class="tag-c">&lt;p</span> <span class="attr">id</span>=<span class="val">"status"</span><span class="tag-c">&gt;</span>Loading...<span class="tag-c">&lt;/p&gt;</span>
+
+<span class="cm">/* JS */</span>
+<span class="kw">async function</span> <span class="fn">loadUsers</span>() {
+  <span class="kw">const</span> list   = document.<span class="fn">querySelector</span>(<span class="str">'#users-list'</span>);
+  <span class="kw">const</span> status = document.<span class="fn">querySelector</span>(<span class="str">'#status'</span>);
+
+  <span class="kw">try</span> {
+    <span class="kw">const</span> res   = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'https://jsonplaceholder.typicode.com/users'</span>);
+    <span class="kw">const</span> users = <span class="kw">await</span> res.<span class="fn">json</span>();
+
+    list.innerHTML = users
+      .<span class="fn">map</span>(u => <span class="str">`
+        &lt;li class="user-item"&gt;
+          &lt;strong&gt;${u.name}&lt;/strong&gt; — ${u.email}
+        &lt;/li&gt;
+      `</span>)
+      .<span class="fn">join</span>(<span class="str">''</span>);
+
+    status.remove();
+  } <span class="kw">catch</span> (err) {
+    status.textContent = <span class="str">`Error: ${err.message}`</span>;
+  }
+}
+
+<span class="fn">loadUsers</span>();</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block" id="combo-form">
+      <div class="section-header">
+        <span class="section-tag tag-combo">Practical</span>
+        <h2 class="section-title">Form Validation</h2>
+      </div>
+      <div class="cards">
+        <div class="card card-wide">
+          <div class="card-body">
+            <p class="card-desc-text" style="margin-bottom:14px">Client-side validation with real-time feedback. Shows errors below fields and prevents submission.</p>
+            <pre><button class="copy-btn">copy</button"><span class="kw">function</span> <span class="fn">validateForm</span>(form) {
+  <span class="kw">const</span> errors = {};
+  <span class="kw">const</span> email = form.<span class="fn">querySelector</span>(<span class="str">'[name="email"]'</span>).value;
+  <span class="kw">const</span> pass  = form.<span class="fn">querySelector</span>(<span class="str">'[name="password"]'</span>).value;
+
+  <span class="kw">if</span> (!email.includes(<span class="str">'@'</span>))
+    errors.email = <span class="str">'Please enter a valid email'</span>;
+  <span class="kw">if</span> (pass.length < <span class="num">8</span>)
+    errors.password = <span class="str">'Password must be 8+ characters'</span>;
+
+  <span class="kw">return</span> errors;
+}
+
+form.<span class="fn">addEventListener</span>(<span class="str">'submit'</span>, e => {
+  e.<span class="fn">preventDefault</span>();
+  <span class="kw">const</span> errors = <span class="fn">validateForm</span>(form);
+
+  <span class="cm">// Clear previous errors</span>
+  form.<span class="fn">querySelectorAll</span>(<span class="str">'.error-msg'</span>).<span class="fn">forEach</span>(el => el.remove());
+
+  <span class="kw">if</span> (Object.keys(errors).length > <span class="num">0</span>) {
+    Object.<span class="fn">entries</span>(errors).<span class="fn">forEach</span>(([field, msg]) => {
+      <span class="kw">const</span> input = form.<span class="fn">querySelector</span>(<span class="str">`[name="${field}"]`</span>);
+      input.<span class="fn">insertAdjacentHTML</span>(<span class="str">'afterend'</span>,
+        <span class="str">`&lt;span class="error-msg"&gt;${msg}&lt;/span&gt;`</span>
+      );
+    });
+  } <span class="kw">else</span> {
+    console.<span class="fn">log</span>(<span class="str">'Valid — submit!'</span>);
+  }
+});</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block" id="combo-theme">
+      <div class="section-header">
+        <span class="section-tag tag-combo">Practical</span>
+        <h2 class="section-title">Dark Mode Toggle</h2>
+      </div>
+      <div class="cards">
+        <div class="card card-wide">
+          <div class="card-body">
+            <p class="card-desc-text" style="margin-bottom:14px">System preference detection + manual toggle + localStorage persistence. The modern standard approach.</p>
+            <pre><button class="copy-btn">copy</button"><span class="cm">/* CSS */</span>
+<span class="sel">:root</span> {
+  <span class="prop-c">--bg</span>: <span class="str">#ffffff</span>;
+  <span class="prop-c">--text</span>: <span class="str">#1a1a1a</span>;
+}
+<span class="sel">[data-theme="dark"]</span> {
+  <span class="prop-c">--bg</span>: <span class="str">#0f0f0f</span>;
+  <span class="prop-c">--text</span>: <span class="str">#f0f0f0</span>;
+}
+<span class="sel">body</span> {
+  <span class="prop-c">background</span>: <span class="fn">var</span>(--bg);
+  <span class="prop-c">color</span>: <span class="fn">var</span>(--text);
+  <span class="prop-c">transition</span>: background <span class="num">0.3s</span>, color <span class="num">0.3s</span>;
+}
+
+<span class="cm">/* JS */</span>
+<span class="kw">const</span> root = document.documentElement;
+<span class="kw">const</span> saved = localStorage.<span class="fn">getItem</span>(<span class="str">'theme'</span>);
+<span class="kw">const</span> prefersDark = window.<span class="fn">matchMedia</span>(<span class="str">'(prefers-color-scheme: dark)'</span>).matches;
+
+<span class="cm">// Apply on load</span>
+root.dataset.theme = saved ?? (prefersDark ? <span class="str">'dark'</span> : <span class="str">'light'</span>);
+
+<span class="cm">// Toggle button</span>
+document.<span class="fn">querySelector</span>(<span class="str">'#toggle-theme'</span>)
+  .<span class="fn">addEventListener</span>(<span class="str">'click'</span>, () => {
+    <span class="kw">const</span> next = root.dataset.theme === <span class="str">'dark'</span> ? <span class="str">'light'</span> : <span class="str">'dark'</span>;
+    root.dataset.theme = next;
+    localStorage.<span class="fn">setItem</span>(<span class="str">'theme'</span>, next);
+  });</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end combo -->
+
+</main>
+
+<button id="backtop" title="Back to top">↑</button>
+
+<script>
+// ── PROGRESS BAR ──────────────────────────────────────────
+const progress = document.getElementById('progress');
+window.addEventListener('scroll', () => {
+  const pct = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+  progress.style.width = pct + '%';
+});
+
+// ── BACK TO TOP ───────────────────────────────────────────
+const backtop = document.getElementById('backtop');
+window.addEventListener('scroll', () => {
+  backtop.classList.toggle('show', window.scrollY > 400);
+});
+backtop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+// ── COPY BUTTONS ──────────────────────────────────────────
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('pre').innerText.replace('copy\n', '');
+    navigator.clipboard.writeText(code).then(() => {
+      btn.textContent = 'done!';
+      setTimeout(() => btn.textContent = 'copy', 1500);
+    });
+  });
+});
+
+// ── FILTER TABS ───────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const filter = btn.dataset.filter;
+    document.querySelectorAll('[data-category]').forEach(section => {
+      if (filter === 'all' || section.dataset.category === filter) {
+        section.classList.remove('hidden');
+      } else {
+        section.classList.add('hidden');
+      }
+    });
+  });
+});
+
+// ── SEARCH ────────────────────────────────────────────────
+const searchInput = document.getElementById('search');
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.toLowerCase().trim();
+  if (!q) {
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('hidden'));
+    document.querySelectorAll('.section-block').forEach(s => s.classList.remove('hidden'));
+    document.querySelectorAll('[data-category]').forEach(s => s.classList.remove('hidden'));
+    return;
+  }
+  document.querySelectorAll('.card').forEach(card => {
+    card.classList.toggle('hidden', !card.innerText.toLowerCase().includes(q));
+  });
+  document.querySelectorAll('.section-block').forEach(section => {
+    const visible = [...section.querySelectorAll('.card')].some(c => !c.classList.contains('hidden'));
+    section.classList.toggle('hidden', !visible);
+  });
+  document.querySelectorAll('[data-category]').forEach(cat => {
+    const visible = [...cat.querySelectorAll('.section-block')].some(s => !s.classList.contains('hidden'));
+    cat.classList.toggle('hidden', !visible);
+  });
+});
+
+// ── ACTIVE NAV HIGHLIGHT ──────────────────────────────────
+const sections = document.querySelectorAll('.section-block');
+const navLinks = document.querySelectorAll('.nav-items a');
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      navLinks.forEach(a => a.classList.remove('active'));
+      const active = document.querySelector(`.nav-items a[href="#${entry.target.id}"]`);
+      if (active) active.classList.add('active');
+    }
+  });
+}, { rootMargin: '-30% 0px -60% 0px' });
+
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
